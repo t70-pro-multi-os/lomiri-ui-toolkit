@@ -20,10 +20,10 @@ add_library(LomiriToolkit SHARED
     ${MOUSE_TOUCH_ADAPTOR_SOURCES}
     actionlist.cpp actionlist_p.h
     adapters/actionsproxy_p.cpp adapters/actionsproxy_p.h
-    #adapters/alarmsadapter_p.h
-    #adapters/alarmsadapter_organizer.cpp
+    adapters/alarmsadapter_p.h
+    adapters/alarmsadapter_organizer.cpp
     adapters/dbuspropertywatcher_p.cpp adapters/dbuspropertywatcher_p.h
-    #alarmmanager_p.cpp alarmmanager_p.h alarmmanager_p_p.h
+    alarmmanager_p.cpp alarmmanager_p.h alarmmanager_p_p.h
     asyncloader.cpp asyncloader_p.h
     asyncloader_p_p.h
     colorutils.cpp colorutils_p.h
@@ -78,8 +78,8 @@ add_library(LomiriToolkit SHARED
     ucactionitem.cpp ucactionitem_p.h
     ucactionitem_p_p.h
     ucactionmanager.cpp ucactionmanager_p.h
-    #ucalarm.cpp ucalarm_p.h ucalarm_p_p.h
-    #ucalarmmodel.cpp ucalarmmodel_p.h
+    ucalarm.cpp ucalarm_p.h ucalarm_p_p.h
+    ucalarmmodel.cpp ucalarmmodel_p.h
     ucapplication.cpp ucapplication_p.h
     ucargument.cpp ucargument_p.h
     ucarguments.cpp ucarguments_p.h
@@ -159,7 +159,7 @@ target_link_libraries(LomiriToolkit PUBLIC
     Qt::QuickPrivate
     Qt::Svg
     Qt::Test
- #   Qt::Organizer
+    Qt::Organizer
     Qt6::Core5Compat
 
     ${DBUS_LIBRARIES}

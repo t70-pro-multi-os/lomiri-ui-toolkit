@@ -89,6 +89,64 @@ Lomiri.Components.AdaptivePageLayout 2.0: PageTreeNode
     function var removePages(var page)
     property Page primaryPage
     property var primaryPageSource
+Lomiri.Components.Alarm 2.0 LomiriToolkit::UCAlarm: QTestRootObject
+    property QDateTime date
+    property Alarm.DayOfWeek> daysOfWeek
+    property bool enabled
+    readonly property int error
+    property string message
+    signal statusChanged(Operation operation)
+    function save()
+    function cancel()
+    function reset()
+    property url sound
+    readonly property Alarm.Status status
+    property Alarm.AlarmType type
+Lomiri.Components.Alarm.AlarmType: Enum
+    OneTime
+    Repeating
+Lomiri.Components.Alarm.DayOfWeek: Enum
+    AutoDetect
+    Daily
+    Friday
+    Monday
+    Saturday
+    Sunday
+    Thursday
+    Tuesday
+    Wednesday
+Lomiri.Components.Alarm.DaysOfWeek: Flag
+    AutoDetect
+    Daily
+    Friday
+    Monday
+    Saturday
+    Sunday
+    Thursday
+    Tuesday
+    Wednesday
+Lomiri.Components.Alarm.Error: Enum
+    AdaptationError
+    EarlyDate
+    InvalidDate
+    InvalidEvent
+    NoDaysOfWeek
+    NoError
+    OneTimeOnMoreDays
+    OperationPending
+Lomiri.Components.Alarm.Operation: Enum
+    Canceling
+    NoOperation
+    Resetting
+    Saving
+Lomiri.Components.Alarm.Status: Enum
+    Fail
+    InProgress
+    Ready
+Lomiri.Components.AlarmModel 2.0 LomiriToolkit::UCAlarmModel: AbstractListModel
+    readonly property int count
+    function refresh() 2.0
+    function Alarm get(int index)
 Lomiri.Components.AnimatedItem 2.0: StyledItem
     property bool onScreen
 Lomiri.Components.AppHeader 2.0: AppHeaderBase

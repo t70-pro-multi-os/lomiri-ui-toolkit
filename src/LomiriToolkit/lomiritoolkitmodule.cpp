@@ -68,11 +68,8 @@
 #include "ucactioncontext_p.h"
 #include "ucactionitem_p.h"
 #include "ucactionmanager_p.h"
-// FIXME: depends on QtPim
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include "ucalarm_p.h"
 #include "ucalarmmodel_p.h"
-#endif
 #include "ucapplication_p.h"
 #include "ucargument_p.h"
 #include "ucarguments_p.h"
@@ -282,10 +279,8 @@ void LomiriToolkitModule::registerTypesToVersion(const char *uri, int major, int
 #else
     qmlRegisterAnonymousType<QQmlPropertyMap>(uri, major);
 #endif
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     qmlRegisterType<UCAlarm>(uri, major, minor, "Alarm");
     qmlRegisterType<UCAlarmModel>(uri, major, minor, "AlarmModel");
-#endif
     qmlRegisterType<UCStateSaver>(uri, major, minor, "StateSaver");
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 0)
     qmlRegisterType<UCStateSaverAttached>();
