@@ -19,6 +19,7 @@
 
 #include <QtCore/QBasicTimer>
 #include <QtCore/QPointer>
+#include <QEvent>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <LomiriToolkit-Qt6/private/uclistitem_p.h>
@@ -48,13 +49,16 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+#if QT_VERSION > QT_VERSION_CHECK(6, 0, 0)
+    void touchEvent(QTouchEvent *event) override;
+#endif
 
 private:
     QBasicTimer scrollTimer;
     QPointer<UCListItem> item;
     QQuickFlickable *listView;
     UCViewItemsAttached *viewAttached;
-    QPointF lastPos, mousePos;
+    QPointF lastPos, currentPos;
     int scrollDirection;
     int fromIndex, toIndex, min, max;
 
@@ -63,6 +67,9 @@ private:
     UCListItem *itemAt(qreal x, qreal y);
     void createDraggedItem(UCListItem *baseItem);
     void updateDraggedItem();
+    void dragBegin(QEvent *event);
+    void dragUpdate();
+    void dragEnd(bool isCancel = false);
 };
 
 UT_NAMESPACE_END
