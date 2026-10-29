@@ -94,10 +94,15 @@ void ListItemDragArea::timerEvent(QTimerEvent *event)
 void ListItemDragArea::mousePressEvent(QMouseEvent *event)
 {
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    mousePos = event->localPos();
+    currentPos = event->localPos();
 #else
-    mousePos = event->position();
+    currentPos = event->position();
 #endif
+    dragBegin(event);
+}
+
+void ListItemDragArea::dragBegin(QEvent *event)
+{
     QPointF pos = mapDragAreaPos();
     UCListItem *listItem = itemAt(pos.x(), pos.y());
     if (!listItem) {
@@ -108,7 +113,7 @@ void ListItemDragArea::mousePressEvent(QMouseEvent *event)
     UCListItemPrivate *pListItem = UCListItemPrivate::get(listItem);
     if (pListItem->styleItem && pListItem->listItemStyle()->m_dragPanel) {
         // convert mouse into local panel coordinates
-        QPointF panelPos = pListItem->listItemStyle()->m_dragPanel->mapFromItem(this, mousePos);
+        QPointF panelPos = pListItem->listItemStyle()->m_dragPanel->mapFromItem(this, currentPos);
         if (!pListItem->listItemStyle()->m_dragPanel->contains(panelPos)) {
             // not tapped over the drag panel, leave
             event->setAccepted(false);
@@ -131,8 +136,9 @@ void ListItemDragArea::mousePressEvent(QMouseEvent *event)
                                      "No dragging will be possible.");
     }
     if (start) {
-        // keep the mouse event in house
-        setKeepMouseGrab(true);
+        // keep the event in house
+        setKeepMouseGrab(event->type() == QEvent::MouseButtonPress);
+        setKeepTouchGrab(event->type() == QEvent::TouchBegin);
         fromIndex = toIndex = index;
         lastPos = pos;
         // create temp drag item
@@ -146,10 +152,15 @@ void ListItemDragArea::mousePressEvent(QMouseEvent *event)
 void ListItemDragArea::mouseReleaseEvent(QMouseEvent *event)
 {
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    mousePos = event->localPos();
+    currentPos = event->localPos();
 #else
-    mousePos = event->position();
+    currentPos = event->position();
 #endif
+    dragEnd();
+}
+
+void ListItemDragArea::dragEnd(bool isCancel)
+{
     if (item.isNull()) {
         return;
     }
@@ -157,15 +168,17 @@ void ListItemDragArea::mouseReleaseEvent(QMouseEvent *event)
     scrollTimer.stop();
     UCViewItemsAttachedPrivate *pViewAttached = UCViewItemsAttachedPrivate::get(viewAttached);
     if (pViewAttached->isDragUpdatedConnected()) {
-        UCDragEvent drag(UCDragEvent::Dropped, fromIndex, toIndex, min, max);
+        int finalIndex = isCancel ? fromIndex : toIndex;
+        UCDragEvent drag(UCDragEvent::Dropped, fromIndex, finalIndex, min, max);
         Q_EMIT viewAttached->dragUpdated(&drag);
         updateDraggedItem();
         if (drag.m_accept) {
-            pViewAttached->updateSelectedIndices(fromIndex, toIndex);
+            pViewAttached->updateSelectedIndices(fromIndex, finalIndex);
         }
     }
     // unlock flickables
     setKeepMouseGrab(false);
+    setKeepTouchGrab(false);
     // perform drop
     UCListItemPrivate::get(item.data())->dragHandler->drop();
     item = 0;
@@ -176,11 +189,16 @@ void ListItemDragArea::mouseMoveEvent(QMouseEvent *event)
 {
     if (event) {
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        mousePos = event->localPos();
+        currentPos = event->localPos();
 #else
-        mousePos = event->position();
+        currentPos = event->position();
 #endif
     }
+    dragUpdate();
+}
+
+void ListItemDragArea::dragUpdate()
+{
     if (!item) {
         return;
     }
@@ -252,10 +270,33 @@ void ListItemDragArea::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
+#if QT_VERSION > QT_VERSION_CHECK(6, 0, 0)
+void ListItemDragArea::touchEvent(QTouchEvent *event)
+{
+    const auto eventType = event->type();
+    switch (eventType) {
+    case QEvent::TouchBegin:
+        currentPos = event->point(0).position();
+        dragBegin(event);
+        break;
+    case QEvent::TouchUpdate:
+        currentPos = event->point(0).position();
+        dragUpdate();
+        break;
+    case QEvent::TouchEnd:
+        dragEnd();
+        break;
+    case QEvent::TouchCancel:
+        dragEnd(true);
+        break;
+    }
+}
+#endif
+
 // returns the mapped mouse position of the dragged item's dragHandler to the ListView
 QPointF ListItemDragArea::mapDragAreaPos()
 {
-    QPointF pos(mousePos.x(), mousePos.y() + listView->contentY());
+    QPointF pos(currentPos.x(), currentPos.y() + listView->contentY());
     pos = listView->mapFromItem(this, pos);
     return pos;
 }
