@@ -165,13 +165,6 @@ UCUnits::UCUnits(QObject *parent) :
     m_screen(nullptr)
 {
     const auto appropriateScale = [this](){
-        // TODO: Get rid of this once all QPAs return the proper devicePixelRatio
-        //       for all usecases. Then we can get rid of GRID_UNIT_PX entirely.
-        //       Additionally, once we're ready ensure that in Desktop Mode Mir
-        //       only sends the external monitor as a valid output over Wayland.
-        if (qGuiApp->screens().count() <= 1)
-            return getenvFloat(ENV_GRID_UNIT_PX, DEFAULT_GRID_UNIT_PX) / DEFAULT_GRID_UNIT_PX;
-
         auto screen = referenceScreen();
         if (!screen)
             return 1.0f;
@@ -184,26 +177,21 @@ UCUnits::UCUnits(QObject *parent) :
     else
         m_gridUnit = getenvFloat(ENV_GRID_UNIT_PX, DEFAULT_GRID_UNIT_PX * m_devicePixelRatio);
 
-    // Only used by QtUbuntu & QtMir, and only for non-LVDS monitors
-    auto nativeInterface = qGuiApp->platformNativeInterface();
-    if (nativeInterface) {
-        QObject::connect(nativeInterface, &QPlatformNativeInterface::windowPropertyChanged,
-                         this, &UCUnits::windowPropertyChanged);
-        QScreen* screen = referenceScreen();
-        if (screen && nativeInterface->nativeResourceForScreen("scale", screen)) {
-            const auto scale = getScreenScaling(screen);
-            if (scale > 0.0f) {
-                m_gridUnit = DEFAULT_GRID_UNIT_PX * scale;
+    // Only used by QtUbuntu & QtMir1, QtMir2 uses Qt's devicePixelRatio
+    if (qGuiApp->platformName() == QStringLiteral("mir1server") ||
+            qGuiApp->platformName() == QStringLiteral("ubuntumirclient")) {
+        auto nativeInterface = qGuiApp->platformNativeInterface();
+        if (nativeInterface) {
+            QObject::connect(nativeInterface, &QPlatformNativeInterface::windowPropertyChanged,
+                             this, &UCUnits::windowPropertyChanged);
+            QScreen* screen = referenceScreen();
+            if (screen && nativeInterface->nativeResourceForScreen("scale", screen)) {
+                const auto scale = getScreenScaling(screen);
+                if (scale > 0.0f) {
+                    m_gridUnit = DEFAULT_GRID_UNIT_PX * scale;
+                }
             }
         }
-    }
-
-    // We wanna switch *to* Wayland, not from it
-    if (qGuiApp->platformName() == QStringLiteral("wayland") ||
-            qGuiApp->platformName() == QStringLiteral("wayland-egl")) {
-        // QtWayland already scales content on a per-screen devicePixelRatio basis.
-        m_devicePixelRatio = 1.0f;
-        m_gridUnit = DEFAULT_GRID_UNIT_PX * appropriateScale();
     }
 
     QObject::connect(qGuiApp, &QGuiApplication::screenAdded,
