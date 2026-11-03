@@ -37,10 +37,12 @@
 #include <QtGui/qpa/qplatformintegration.h>
 #include <QtGui/qpa/qplatformscreen.h>
 
+class QCustomNativeInterface;
+
 class QCustomScreen : public QPlatformScreen
 {
 public:
-    QCustomScreen();
+    QCustomScreen(QCustomNativeInterface* nativeIface = nullptr);
 
     QRect geometry() const override { return mGeometry; }
     int depth() const override { return mDepth; }
