@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: lomiri-ui-toolkit\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2015-11-05 10:04+0100\n"
-"PO-Revision-Date: 2026-11-09 20:57+0000\n"
-"Last-Translator: Grzegorz Szymaszek <gs@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-12 10:22+0000\n"
+"Last-Translator: Łukasz Pawłowski <lukaszpp@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/lomiri/lomiri-ui-"
 "toolkit-gallery-example/pl/>\n"
 "Language: pl\n"
@@ -285,7 +286,7 @@ msgstr "Kolor wyróżnienia"
 
 #: NewListItems.qml:71
 msgid "Leading actions"
-msgstr "Działania główne"
+msgstr "Akcje prowadzące"
 
 #: NewListItems.qml:75
 msgid "Trailing actions"
