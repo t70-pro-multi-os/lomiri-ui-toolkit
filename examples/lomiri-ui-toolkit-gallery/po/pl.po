@@ -9,8 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2015-11-05 10:04+0100\n"
 "PO-Revision-Date: 2026-11-12 10:22+0000\n"
-"Last-Translator: Łukasz Pawłowski <lukaszpp@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: Grzegorz Szymaszek <gszymaszek@short.pl>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/lomiri/lomiri-ui-"
 "toolkit-gallery-example/pl/>\n"
 "Language: pl\n"
@@ -45,7 +44,7 @@ msgstr "Wyłączono"
 
 #: Animations.qml:24
 msgid "NumberAnimation"
-msgstr "NumberAnimation"
+msgstr "Animacja liczb"
 
 #: Animations.qml:28 Buttons.qml:28 Dialog.qml:29 ListItems.qml:25
 #: ProgressBars.qml:29 ProgressBars.qml:85 Sheet.qml:40 Sheet.qml:73
