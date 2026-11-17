@@ -161,7 +161,9 @@ void UCQQuickImageExtension::reloadSource()
     if (scaleFactor == QStringLiteral("1")) {
         if (qFuzzyCompare(qGuiApp->devicePixelRatio(), (qreal)1.0)
             || selectedFilePath.endsWith(QStringLiteral(".svg"))
-            || selectedFilePath.endsWith(QStringLiteral(".svgz"))) {
+            || selectedFilePath.endsWith(QStringLiteral(".svgz"))
+            // BorderImage cannot fetch a .sci through an image provider.
+            || selectedFilePath.endsWith(QStringLiteral(".sci"))) {
             // Take care to pass the original fragment
             QUrl selectedFileUrl(QUrl::fromLocalFile(selectedFilePath));
             if (m_source.hasFragment()) {

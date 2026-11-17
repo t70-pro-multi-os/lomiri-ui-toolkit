@@ -178,8 +178,9 @@ UCUnits::UCUnits(QObject *parent) :
         m_gridUnit = getenvFloat(ENV_GRID_UNIT_PX, DEFAULT_GRID_UNIT_PX * m_devicePixelRatio);
 
     // Only used by QtUbuntu & QtMir1, QtMir2 uses Qt's devicePixelRatio
-    if (qGuiApp->platformName() == QStringLiteral("mir1server") ||
-            qGuiApp->platformName() == QStringLiteral("ubuntumirclient")) {
+    const bool legacyScaling = qGuiApp->platformName() == QStringLiteral("mir1server") ||
+            qGuiApp->platformName() == QStringLiteral("ubuntumirclient");
+    if (legacyScaling) {
         auto nativeInterface = qGuiApp->platformNativeInterface();
         if (nativeInterface) {
             QObject::connect(nativeInterface, &QPlatformNativeInterface::windowPropertyChanged,
@@ -194,13 +195,27 @@ UCUnits::UCUnits(QObject *parent) :
         }
     }
 
+    // gu() divides by the app's devicePixelRatio, so follow it, not the new screen.
+    const auto updateGridUnitFromDpr = [this](){
+        m_devicePixelRatio = qGuiApp->devicePixelRatio();
+        setGridUnit(qCeil(DEFAULT_GRID_UNIT_PX * m_devicePixelRatio));
+    };
+
     QObject::connect(qGuiApp, &QGuiApplication::screenAdded,
-                     this, [this](QScreen* screen) {
+                     this, [this, legacyScaling, updateGridUnitFromDpr](QScreen* screen) {
+        if (!legacyScaling) {
+            updateGridUnitFromDpr();
+            return;
+        }
         const auto scale = getScreenScaling(screen);
         setGridUnit(DEFAULT_GRID_UNIT_PX * scale);
     });
     QObject::connect(qGuiApp, &QGuiApplication::screenRemoved,
-                     this, [this, appropriateScale](QScreen*) {
+                     this, [this, appropriateScale, legacyScaling, updateGridUnitFromDpr](QScreen*) {
+        if (!legacyScaling) {
+            updateGridUnitFromDpr();
+            return;
+        }
         setGridUnit(DEFAULT_GRID_UNIT_PX * appropriateScale());
     }, Qt::QueuedConnection);
 }
