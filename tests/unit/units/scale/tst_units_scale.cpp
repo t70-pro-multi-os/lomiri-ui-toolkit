@@ -28,7 +28,26 @@ class tst_UCUnitsScale : public QObject
 {
     Q_OBJECT
 
+private:
+    void changeScale(float scale) {
+        QMetaObject::invokeMethod(qGuiApp->platformNativeInterface(), "changeScale", Q_ARG(float, scale));
+    }
+
 private Q_SLOTS:
+
+    void init() {
+        changeScale(1.0);
+    }
+
+    // Only mir1server and ubuntumirclient use the "scale" property.
+    void scalePropertyIgnored() {
+        UCUnits units;
+        QCOMPARE(units.gridUnit(), 8.0f);
+
+        changeScale(2.5);
+        QCOMPARE(units.gridUnit(), 8.0f);
+        QCOMPARE(units.gu(1), 8.0f);
+    }
 
     void dpGridUnitDefaultWithScale() {
         UCUnits units;
@@ -41,14 +60,17 @@ private Q_SLOTS:
         QCOMPARE(units.dp(0.9999), 1.0f);
         QCOMPARE(units.dp(1000.01), 1000.0f);
 
-        QMetaObject::invokeMethod(qGuiApp->platformNativeInterface(), "changeScale", Q_ARG(float, 2.5));
-        QCOMPARE(units.dp(1.0), 2.0f);
-        QCOMPARE(units.dp(1.32), 3.0f);
-        QCOMPARE(units.dp(1.72), 3.0f);
-        QCOMPARE(units.dp(0.23), 0.0f);
-        QCOMPARE(units.dp(0.51), 1.0f);
-        QCOMPARE(units.dp(0.9999), 2.0f);
-        QCOMPARE(units.dp(1000.01), 2500.0f);
+        // Values are in logical pixels, rounded to whole device pixels.
+        changeScale(2.5);
+        UCUnits scaledUnits;
+        QCOMPARE(scaledUnits.gridUnit(), 20.0f);
+        QCOMPARE(scaledUnits.dp(1.0), 0.8f);
+        QCOMPARE(scaledUnits.dp(1.32), 1.2f);
+        QCOMPARE(scaledUnits.dp(1.72), 1.2f);
+        QCOMPARE(scaledUnits.dp(0.23), 0.0f);
+        QCOMPARE(scaledUnits.dp(0.51), 0.4f);
+        QCOMPARE(scaledUnits.dp(0.9999), 0.8f);
+        QCOMPARE(scaledUnits.dp(1000.01), 1000.0f);
     }
 
     void guGridUnitDefaultWithScale() {
@@ -62,14 +84,17 @@ private Q_SLOTS:
         QCOMPARE(units.gu(100000), 800000.0f);
         QCOMPARE(units.gu(150.51983), 1204.0f);
 
-        QMetaObject::invokeMethod(qGuiApp->platformNativeInterface(), "changeScale", Q_ARG(float, 2.5));
-        QCOMPARE(units.gu(0.5), 10.0f);
-        QCOMPARE(units.gu(1), 20.0f);
-        QCOMPARE(units.gu(1.5), 30.0f);
-        QCOMPARE(units.gu(2), 40.0f);
-        QCOMPARE(units.gu(4), 80.0f);
-        QCOMPARE(units.gu(100000), 2000000.0f);
-        QCOMPARE(units.gu(150.51983), 3010.0f);
+        // Same logical size, drawn with 2.5x as many device pixels.
+        changeScale(2.5);
+        UCUnits scaledUnits;
+        QCOMPARE(scaledUnits.gridUnit(), 20.0f);
+        QCOMPARE(scaledUnits.gu(0.5), 4.0f);
+        QCOMPARE(scaledUnits.gu(1), 8.0f);
+        QCOMPARE(scaledUnits.gu(1.5), 12.0f);
+        QCOMPARE(scaledUnits.gu(2), 16.0f);
+        QCOMPARE(scaledUnits.gu(4), 32.0f);
+        QCOMPARE(scaledUnits.gu(100000), 800000.0f);
+        QCOMPARE(scaledUnits.gu(150.51983), 1204.0f);
     }
 };
 

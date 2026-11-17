@@ -62,16 +62,24 @@ public:
     Q_INVOKABLE void changeScale(float scale)
     {
         m_scale = scale;
+        m_screen->mDpr = scale;
+        QGuiApplicationPrivate::resetCachedDevicePixelRatio();
         Q_EMIT windowPropertyChanged(nullptr, "scale");
     }
+
+public:
+    QCustomScreen* m_screen = nullptr;
 
 private:
     float m_scale = 1;
 };
 
-QCustomScreen::QCustomScreen()
+QCustomScreen::QCustomScreen(QCustomNativeInterface* nativeIface)
     : mDepth(32), mFormat(QImage::Format_ARGB32_Premultiplied), mDpr(1.0)
 {
+    if (nativeIface)
+        nativeIface->m_screen = this;
+
     if (qEnvironmentVariableIsSet(devicePixelRatioEnvironmentVariable)) {
         bool ok = false;
         const float dpr = qgetenv(devicePixelRatioEnvironmentVariable).toFloat(&ok);
@@ -84,7 +92,8 @@ QCustomScreen::QCustomScreen()
 QCustomIntegration::QCustomIntegration()
  : m_nativeInterface(new QCustomNativeInterface())
 {
-    QCustomScreen *mPrimaryScreen = new QCustomScreen();
+    QCustomScreen *mPrimaryScreen =
+        new QCustomScreen(static_cast<QCustomNativeInterface*>(m_nativeInterface));
 
     mPrimaryScreen->mGeometry = QRect(0, 0, 240, 320);
     mPrimaryScreen->mDepth = 32;
