@@ -12,7 +12,7 @@ set(LOMIRI_UI_TOOLKIT_SOVERSION "1")
 set(QT_VERSION_MAJOR 6)
 
 find_package(QT NAMES Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS DBus Gui Qml Quick Svg Test QuickTest Core5Compat)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS DBus Gui Qml Quick Svg Test QuickTest Core5Compat Organizer)
 
 find_package(Qt6 REQUIRED COMPONENTS ShaderTools)
 

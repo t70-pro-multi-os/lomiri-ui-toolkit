@@ -80,7 +80,11 @@ bool AlarmDataAdapter::setEnabled(bool enabled)
 
 QDateTime AlarmDataAdapter::date() const
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return QDateTime(event.startDateTime().date(), event.startDateTime().time(), QTimeZone::LocalTime);
+#else
     return QDateTime(event.startDateTime().date(), event.startDateTime().time(), Qt::LocalTime);
+#endif
 }
 bool AlarmDataAdapter::setDate(const QDateTime &date)
 {
@@ -563,7 +567,11 @@ bool AlarmsAdapter::verifyChange(UCAlarm *alarm, AlarmManager::Change change, co
     switch (change) {
         case AlarmManager::Enabled:
         {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            Q_ASSERT(value.typeId() == QMetaType::Bool);
+#else
             Q_ASSERT(value.type() == QVariant::Bool);
+#endif
             if (value.toBool()) {
                 return !todo.tags().contains(tagDisabledAlarm)
                     && todo.tags().contains(tagAlarmService);

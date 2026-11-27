@@ -21,6 +21,7 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QSet>
+#include <QtCore/QTimeZone>
 #include <QtQml/QQmlListProperty>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
@@ -52,7 +53,7 @@ public:
     static QDateTime normalizeDate(const QDateTime &dt) {
         QTime time = dt.time();
         time.setHMS(time.hour(), time.minute(), time.second());
-        return QDateTime(dt.date(), time, dt.timeSpec());
+        return QDateTime(dt.date(), time, dt.timeZone());
     }
 private:
     QHash<int, QByteArray> m_roles;
