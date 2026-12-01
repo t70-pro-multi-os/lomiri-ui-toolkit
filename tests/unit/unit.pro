@@ -34,6 +34,7 @@ SUBDIRS += \
     mousefilters13 \
     orientation11 \
     page11 \
+    pagewrapper13 \
     performance13 \
     qquick_image_extension13 \
     quickutils \

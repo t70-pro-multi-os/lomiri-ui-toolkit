@@ -18,6 +18,7 @@
 #define UCPAGEWRAPPER_P_P_H
 
 #include <QtGlobal>
+#include <QtCore/QPointer>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <LomiriToolkit-Qt6/private/ucpagewrapper_p.h>
@@ -83,8 +84,12 @@ public:
     QQuickItem* m_parentPage;
     QQuickItem* m_parentWrapper;
     QQuickItem* m_pageHolder;
-    UCPageWrapperIncubator* m_incubator;
+    // A child of the wrapper: QPointer, as the wrapper's QObject destructor
+    // deletes it before this private (and reset()) is destroyed.
+    QPointer<UCPageWrapperIncubator> m_incubator;
     QQmlComponent *m_component;
+    // Waits for a loading m_component; reset() drops it.
+    QMetaObject::Connection m_componentConnection;
     QQmlContext *m_itemContext;
     State m_state;
     int m_column;

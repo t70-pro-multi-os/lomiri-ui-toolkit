@@ -92,6 +92,10 @@ void UCPageWrapperPrivate::reset()
 {
     Q_Q(UCPageWrapper);
 
+    //stop waiting for a component that is still loading; it may be one we do
+    //not own, which outlives us or is used again by the next load
+    QObject::disconnect(m_componentConnection);
+
     if (m_incubator) {
         //if incubator is READY the object() is not deleted
         if (m_incubator->status() == QQmlIncubator::Ready && m_incubator->object()) {
@@ -343,15 +347,16 @@ void UCPageWrapperPrivate::loadComponentState()
             nextStep();
         else {
             //async behaviour, advance to the next state once the component was loaded
-            QSharedPointer<QMetaObject::Connection> connHandle(new QMetaObject::Connection);
-            auto asyncCallback = [this, connHandle](){
+            auto asyncCallback = [this](){
                 if(m_component->status() != QQmlComponent::Loading) {
-                    QObject::disconnect(*connHandle);
+                    QObject::disconnect(m_componentConnection);
                     nextStep();
                 }
             };
 
-            *connHandle = QObject::connect(m_component, &QQmlComponent::statusChanged,asyncCallback);
+            //the wrapper is the context: the connection must not outlive it
+            m_componentConnection = QObject::connect(m_component, &QQmlComponent::statusChanged,
+                                                     q, asyncCallback);
         }
     }
 }

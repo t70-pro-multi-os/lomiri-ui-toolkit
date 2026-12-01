@@ -523,7 +523,8 @@ void SplitViewPrivate::init()
         q->setSpacing2(UCUnits::instance(q)->dp(DEFAULT_SPACING_DP), false);
     };
     defaultSpacing = new QMetaObject::Connection;
-    *defaultSpacing = QObject::connect(UCUnits::instance(q), &UCUnits::gridUnitChanged, spacingHandle);
+    // the view is the context: the units singleton outlives it
+    *defaultSpacing = QObject::connect(UCUnits::instance(q), &UCUnits::gridUnitChanged, q, spacingHandle);
 
     // connect the spacingChanged signals
     QObject::connect(q, SIGNAL(spacingChanged()), q, SIGNAL(spacingChanged2()));

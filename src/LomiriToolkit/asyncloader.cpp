@@ -53,6 +53,9 @@ AsyncLoader::AsyncLoader(QObject *parent)
 AsyncLoader::~AsyncLoader()
 {
     reset();
+    // reset() does nothing while the component is still compiling: stop
+    // waiting for it, and delete it if it is ours.
+    d_func()->detachComponent();
 }
 
 // incubator methods
@@ -189,8 +192,9 @@ bool AsyncLoader::load(QQmlComponent *component, QQmlContext *context)
             d->onComponentStatusChanged(status);
         };
 
+        // the loader is the context: the connection must not outlive it
         d->componentHandler.reset(new QMetaObject::Connection);
-        *(d->componentHandler) = QObject::connect(d->component, &QQmlComponent::statusChanged, callback);
+        *(d->componentHandler) = QObject::connect(d->component, &QQmlComponent::statusChanged, this, callback);
     } else {
         d->onComponentStatusChanged(d->component->status());
     }

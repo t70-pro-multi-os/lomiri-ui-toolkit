@@ -135,6 +135,19 @@ private:
     QQmlContext *m_context;
 };
 
+// A component that tells how many connections its statusChanged() has
+// (QObject::receivers() is protected).
+class TestComponent : public QQmlComponent
+{
+public:
+    using QQmlComponent::QQmlComponent;
+
+    int statusChangedReceivers() const
+    {
+        return receivers(SIGNAL(statusChanged(QQmlComponent::Status)));
+    }
+};
+
 /********************************************************************
  * Test
  ********************************************************************/
@@ -315,6 +328,42 @@ private Q_SLOTS:
         QVERIFY(loader.load(QUrl::fromLocalFile(doc1), view->rootContext()));
         QTRY_VERIFY_WITH_TIMEOUT(spy.m_object != nullptr, 10000);
         QCOMPARE(spy.m_loadResult, success);
+    }
+
+    // A loader deleted while the component it was given still compiles
+    // (reset() cannot cancel that) stops listening to the component, which
+    // outlives it: the component's statusChanged() reached the deleted loader.
+    void test_delete_while_compiling_component()
+    {
+        QScopedPointer<LomiriTestCase> view(new LomiriTestCase("TestApp.qml"));
+        TestComponent component(view->engine(), QUrl::fromLocalFile("HeavyDocument.qml"), QQmlComponent::Asynchronous);
+        QVERIFY(component.isLoading());
+        const int receivers = component.statusChangedReceivers();
+
+        QScopedPointer<AsyncLoader> loader(new AsyncLoader);
+        QVERIFY(loader->load(&component, view->rootContext()));
+        QCOMPARE(loader->status(), AsyncLoader::Compiling);
+        QCOMPARE(component.statusChangedReceivers(), receivers + 1);
+
+        loader.reset();
+        QCOMPARE(component.statusChangedReceivers(), receivers);
+        QTRY_COMPARE_WITH_TIMEOUT(component.status(), QQmlComponent::Ready, 10000);
+    }
+
+    // The same with a document: the loader's own component must not report
+    // to the deleted loader when it is ready.
+    void test_delete_while_compiling_document()
+    {
+        QScopedPointer<LomiriTestCase> view(new LomiriTestCase("TestApp.qml"));
+        QScopedPointer<AsyncLoader> loader(new AsyncLoader);
+        QVERIFY(loader->load(QUrl::fromLocalFile("HeavyDocument.qml"), view->rootContext()));
+        QCOMPARE(loader->status(), AsyncLoader::Compiling);
+        loader.reset();
+
+        // the loader's component would be ready together with this one
+        QQmlComponent component(view->engine(), QUrl::fromLocalFile("HeavyDocument.qml"), QQmlComponent::Asynchronous);
+        QTRY_COMPARE_WITH_TIMEOUT(component.status(), QQmlComponent::Ready, 10000);
+        QTest::qWait(100);
     }
 };
 
